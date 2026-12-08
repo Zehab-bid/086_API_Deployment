@@ -33,3 +33,5 @@ app.use(async (req, res, next) => {
 });
 
 app.use("/api", require("./routes/api"));
+
+module.exports = app;
