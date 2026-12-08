@@ -7,7 +7,28 @@ const PORT = process.env.PORT;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api", require("./routes/api"));
+let databaseReady = false;
+let databaseError = null;
+
+app.use(async (req, res, next) => {
+  try {
+    if (!databaseReady) {
+      if (databasePromise) {
+        databasePromise = connectDatabase();
+      }
+    await databasePromise;
+    databaseReady = true;
+    }
+    next();
+  } catch (error) {
+    console.error("Database initialization failed:", error.message);
+    databasePromise = null;
+    return res.status(500).json({
+      message: "Database initialization failed"
+    });
+  }
+});
+
 
 async function startServer() {
   await connectDatabase();
@@ -17,3 +38,5 @@ async function startServer() {
 }
 
 startServer();
+
+module.exports = app;
